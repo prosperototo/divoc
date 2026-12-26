@@ -1,0 +1,61 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (avec le submodule whisper.cpp)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: SDK Android
+        uses: android-actions/setup-android@v3
+
+      - name: Licences, NDK et CMake
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "ndk;27.1.12297006" "cmake;3.22.1"
+
+      - name: Compilation de l'APK debug
+        uses: gradle/gradle-action@v3
+        with:
+          gradle-version: "8.9"
+          arguments: assembleDebug
+
+      - name: Archivage de l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: divoc-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publication sur la release « latest »
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view latest > /dev/null 2>&1; then
+            gh release create latest \
+              --title "Divoc — build automatique" \
+              --notes "APK de test généré à chaque push sur main. Télécharge app-debug.apk puis installe-le en autorisant les sources inconnues. Pense à désinstaller la version précédente (clé de signature debug éphémère)."
+          fi
+          gh release upload latest app/build/outputs/apk/debug/app-debug.apk --clobber
