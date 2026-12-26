@@ -30,17 +30,20 @@ jobs:
 
       - name: SDK Android
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
-      - name: Licences, NDK et CMake
+      - name: NDK et CMake
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-35" "ndk;27.1.12297006" "cmake;3.22.1"
 
-      - name: Compilation de l'APK debug
-        uses: gradle/gradle-action@v3
+      - name: Configuration de Gradle
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.9"
-          arguments: assembleDebug
+
+      - name: Compilation de l'APK debug
+        run: gradle assembleDebug
 
       - name: Archivage de l'APK
         uses: actions/upload-artifact@v4
