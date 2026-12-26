@@ -7,11 +7,14 @@
     <string name="result_hint">Le texte dicté apparaîtra ici. Tu peux le modifier avant de le copier.</string>
     <string name="loading_model">Préparation du modèle de reconnaissance…</string>
     <string name="downloading_model">Téléchargement du modèle : %1$d / %2$d Mo</string>
-    <string name="ready">Prêt. Appuie sur « Dicter », parle, puis appuie sur « Arrêter ».</string>
+    <string name="ready">Prêt. Appuie sur « Dicter », parle 2-3 secondes, puis appuie sur « Arrêter ».</string>
     <string name="recording">Enregistrement en cours… Parle, puis appuie sur « Arrêter ».</string>
     <string name="transcribing">Transcription en cours…</string>
+    <string name="transcribing_elapsed">Transcription en cours… %1$d s</string>
+    <string name="transcription_stuck">La transcription semble bloquée (plus de 2 min). Ferme et rouvre l’app, puis réessaie en dictant 2-3 secondes.</string>
+    <string name="too_short">Enregistrement trop court. Appuie sur « Dicter », parle pendant 2-3 secondes, puis appuie sur « Arrêter ».</string>
     <string name="done">Dictée terminée. Tu peux modifier le texte puis le copier.</string>
-    <string name="no_text">Aucun texte reconnu. Réessaie en parlant plus près du micro.</string>
+    <string name="no_text">Aucun texte reconnu. Parle 2-3 secondes minimum, plus fort et plus près du micro.</string>
     <string name="copied">Texte copié dans le presse-papiers</string>
     <string name="nothing_to_copy">Aucun texte à copier</string>
     <string name="permission_denied">Accès au micro refusé : la dictée ne fonctionnera pas.</string>

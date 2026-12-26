@@ -10,6 +10,10 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -31,9 +35,28 @@ class MainActivity : Activity() {
 
     private val executor = Executors.newSingleThreadExecutor()
     private val recording = AtomicBoolean(false)
+    private val handler = Handler(Looper.getMainLooper())
     private var audioRecord: AudioRecord? = null
     private var whisperHandle = 0L
     private var state = State.LOADING
+    private var transcribingSince = 0L
+    private var watchdogStopped = false
+
+    private val transcriptionTimer = object : Runnable {
+        override fun run() {
+            if (state != State.TRANSCRIBING || watchdogStopped) return
+            val elapsed = (SystemClock.elapsedRealtime() - transcribingSince) / 1000
+            statusText.text = getString(R.string.transcribing_elapsed, elapsed)
+            if (elapsed >= WATCHDOG_SECONDS) {
+                watchdogStopped = true
+                progressBar.visibility = View.GONE
+                statusText.text = getString(R.string.transcription_stuck)
+                Log.e(TAG, "Transcription bloquée depuis ${elapsed}s")
+                return
+            }
+            handler.postDelayed(this, 1000)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,6 +95,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(transcriptionTimer)
         recording.set(false)
         audioRecord?.release()
         audioRecord = null
@@ -94,6 +118,7 @@ class MainActivity : Activity() {
                     statusText.text = getString(R.string.ready)
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "Erreur de chargement du modèle", e)
                 runOnUiThread {
                     statusText.text = getString(R.string.model_error, e.message ?: e.javaClass.simpleName)
                 }
@@ -142,6 +167,7 @@ class MainActivity : Activity() {
         audioRecord = recorder
         recording.set(true)
         recorder.startRecording()
+        Log.d(TAG, "Enregistrement démarré")
         setState(State.RECORDING)
         statusText.text = getString(R.string.recording)
 
@@ -156,13 +182,14 @@ class MainActivity : Activity() {
                     }
                 }
             } catch (e: Exception) {
-            } finally {
-                try {
-                    recorder.release()
-                } catch (e: Exception) {
-                }
-                audioRecord = null
+                Log.e(TAG, "Erreur pendant l'enregistrement", e)
             }
+            try {
+                recorder.stop()
+            } catch (e: IllegalStateException) {
+            }
+            recorder.release()
+            audioRecord = null
 
             val pcm = ShortArray(chunks.sumOf { it.size })
             var offset = 0
@@ -170,14 +197,30 @@ class MainActivity : Activity() {
                 chunk.copyInto(pcm, offset)
                 offset += chunk.size
             }
+            Log.d(TAG, "Enregistrement arrêté, ${pcm.size} échantillons capturés")
 
+            if (pcm.size < SAMPLE_RATE / 2) {
+                runOnUiThread {
+                    handler.removeCallbacks(transcriptionTimer)
+                    progressBar.visibility = View.GONE
+                    statusText.text = getString(R.string.too_short)
+                    setState(State.READY)
+                }
+                return@execute
+            }
+
+            val startNs = System.nanoTime()
             val text = try {
                 WhisperNative.transcribe(whisperHandle, pcm)
             } catch (e: Exception) {
+                Log.e(TAG, "Erreur de transcription", e)
                 ""
             }
+            val elapsedMs = (System.nanoTime() - startNs) / 1_000_000
+            Log.d(TAG, "Transcription terminée en ${elapsedMs} ms, ${text.length} caractères")
 
             runOnUiThread {
+                handler.removeCallbacks(transcriptionTimer)
                 progressBar.visibility = View.GONE
                 if (text.isBlank()) {
                     statusText.text = getString(R.string.no_text)
@@ -192,16 +235,12 @@ class MainActivity : Activity() {
 
     private fun stopRecording() {
         recording.set(false)
-        val recorder = audioRecord
-        if (recorder != null) {
-            try {
-                recorder.stop()
-            } catch (e: IllegalStateException) {
-            }
-        }
         setState(State.TRANSCRIBING)
         progressBar.visibility = View.VISIBLE
+        watchdogStopped = false
+        transcribingSince = SystemClock.elapsedRealtime()
         statusText.text = getString(R.string.transcribing)
+        handler.post(transcriptionTimer)
     }
 
     private fun setState(newState: State) {
@@ -215,7 +254,9 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        private const val TAG = "Divoc"
         private const val SAMPLE_RATE = 16000
         private const val PERMISSION_REQUEST_CODE = 42
+        private const val WATCHDOG_SECONDS = 120
     }
 }
