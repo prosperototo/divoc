@@ -9,7 +9,7 @@ import java.net.URL
 
 object ModelDownloader {
 
-    const val MODEL_NAME = "ggml-small-q5_1.bin"
+    const val MODEL_NAME = "ggml-large-v3-turbo-q5_0.bin"
     private const val MODEL_URL =
         "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$MODEL_NAME"
 
@@ -18,6 +18,8 @@ object ModelDownloader {
         if (!dir.exists()) {
             dir.mkdirs()
         }
+        deleteObsoleteModels(dir)
+
         val modelFile = File(dir, MODEL_NAME)
         if (modelFile.exists() && modelFile.length() > 0) {
             return modelFile
@@ -63,5 +65,15 @@ object ModelDownloader {
             throw IOException("Impossible de finaliser le fichier du modèle")
         }
         return modelFile
+    }
+
+    private fun deleteObsoleteModels(dir: File) {
+        dir.listFiles()?.forEach { file ->
+            if (file.isFile && file.name != MODEL_NAME &&
+                (file.name.endsWith(".bin") || file.name.endsWith(".tmp"))
+            ) {
+                file.delete()
+            }
+        }
     }
 }
