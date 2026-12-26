@@ -47,7 +47,7 @@ jobs:
 
       - name: Vérification du type de build natif
         run: |
-          find app/build -name CMakeCache.txt -exec grep -H "CMAKE_BUILD_TYPE:STRING" {} \;
+          find app/.cxx app/build -name CMakeCache.txt -exec grep -H "CMAKE_BUILD_TYPE:STRING" {} \; 2>/dev/null
 
       - name: Archivage de l'APK
         uses: actions/upload-artifact@v4
