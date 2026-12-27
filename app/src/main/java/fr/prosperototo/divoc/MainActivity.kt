@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
@@ -249,6 +250,9 @@ class MainActivity : Activity() {
             recordButton.isEnabled = newState == State.READY || newState == State.RECORDING
             recordButton.text = getString(
                 if (newState == State.RECORDING) R.string.stop else R.string.dictate
+            )
+            recordButton.backgroundTintList = ColorStateList.valueOf(
+                if (newState == State.RECORDING) 0xFFD93025.toInt() else 0xFF1A73E8.toInt()
             )
         }
     }

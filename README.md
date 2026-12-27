@@ -15,6 +15,9 @@ Au premier lancement, le modèle (`ggml-large-v3-turbo-q5_0.bin`, ~550 Mo) est t
 depuis Hugging Face, puis chargé en mémoire. Les lancements suivants sont immédiats.
 Les anciens fichiers de modèles sont supprimés automatiquement à chaque changement.
 
+L'écran affiche deux très grands boutons au centre (Dicter en bleu, rouge pendant
+l'enregistrement, Copier en vert) et les notices de licence MIT en bas.
+
 ## Installation sur le téléphone
 
 1. Récupérer `app-debug.apk` sur la [dernière release](../../releases/latest)
