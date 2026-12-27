@@ -15,8 +15,9 @@ Au premier lancement, le modèle (`ggml-large-v3-turbo-q5_0.bin`, ~550 Mo) est t
 depuis Hugging Face, puis chargé en mémoire. Les lancements suivants sont immédiats.
 Les anciens fichiers de modèles sont supprimés automatiquement à chaque changement.
 
-L'écran affiche deux très grands boutons au centre (Dicter en bleu, rouge pendant
-l'enregistrement, Copier en vert) et les notices de licence MIT en bas.
+L'écran affiche le texte dicté au-dessus de deux grands boutons (Dicter en bleu,
+rouge pendant l'enregistrement, Copier en vert), dimensionnés pour rester visibles
+quand le clavier est ouvert. Les notices de licence MIT sont en bas.
 
 ## Installation sur le téléphone
 
