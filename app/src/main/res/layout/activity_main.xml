@@ -13,19 +13,31 @@
         android:text="@string/loading_model"
         android:textSize="16sp" />
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
     <Button
         android:id="@+id/recordButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="150dp"
+        android:backgroundTint="#1A73E8"
         android:text="@string/dictate"
-        android:textSize="18sp" />
+        android:textColor="#FFFFFF"
+        android:textSize="32sp"
+        android:textStyle="bold" />
 
     <Button
         android:id="@+id/copyButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/copy" />
+        android:layout_height="110dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="#188038"
+        android:text="@string/copy"
+        android:textColor="#FFFFFF"
+        android:textSize="26sp"
+        android:textStyle="bold" />
 
     <ProgressBar
         android:id="@+id/progressBar"
@@ -40,11 +52,23 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:gravity="top|start"
         android:hint="@string/result_hint"
         android:inputType="textMultiLine|textCapSentences"
-        android:minLines="4"
         android:textSize="18sp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="90dp"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:id="@+id/licenseText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/license_terms"
+            android:textSize="10sp" />
+    </ScrollView>
 
 </LinearLayout>

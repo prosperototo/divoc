@@ -1,6 +1,7 @@
 #include <jni.h>
 
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "whisper.h"
@@ -37,7 +38,8 @@ Java_fr_prosperototo_divoc_WhisperNative_transcribe(
     whisper_full_params params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
     params.language = "fr";
     params.translate = false;
-    params.n_threads = 6;
+    int hw_threads = (int)std::thread::hardware_concurrency();
+    params.n_threads = hw_threads > 8 ? 8 : (hw_threads > 0 ? hw_threads : 4);
     params.print_progress = false;
     params.print_realtime = false;
     params.print_timestamps = false;
